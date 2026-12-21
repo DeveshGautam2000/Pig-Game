@@ -3,36 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <link rel="stylesheet" href="style.css" />
     <title>Pig Game</title>
   </head>
   <body>
+    <div class="topbar">
+      <label class="target">
+        🎯 Target
+        <input type="number" id="target" min="10" max="500" step="10" value="100" />
+      </label>
+      <p class="hint">Keys: <kbd>R</kbd> roll · <kbd>H</kbd> hold · <kbd>N</kbd> new game</p>
+    </div>
+
     <main>
       <section class="player player--0 player--active">
-        <h2 class="name" id="name--0">Player 1</h2>
-        <p class="score" id="score--0">43</p>
+        <h2 class="name" id="name--0" contenteditable="true" spellcheck="false" title="Click to rename">Player 1</h2>
+        <p class="wins">Wins: <span id="wins--0">0</span></p>
+        <p class="score" id="score--0">0</p>
+        <div class="progress"><div class="progress-bar" id="progress--0"></div></div>
         <div class="current">
           <p class="current-label">Current</p>
           <p class="current-score" id="current--0">0</p>
         </div>
       </section>
       <section class="player player--1">
-        <h2 class="name" id="name--1">Player 2</h2>
-        <p class="score" id="score--1">24</p>
+        <h2 class="name" id="name--1" contenteditable="true" spellcheck="false" title="Click to rename">Player 2</h2>
+        <p class="wins">Wins: <span id="wins--1">0</span></p>
+        <p class="score" id="score--1">0</p>
+        <div class="progress"><div class="progress-bar" id="progress--1"></div></div>
         <div class="current">
           <p class="current-label">Current</p>
           <p class="current-score" id="current--1">0</p>
         </div>
       </section>
 
-      <img src="dice-1.png" alt="Playing dice" class="dice" />
-      <!-- <img src="dice-2.png" alt="Playing dice" class="dice" />
-      <img src="dice-3.png" alt="Playing dice" class="dice" />
-      <img src="dice-4.png" alt="Playing dice" class="dice" />
-      <img src="dice-5.png" alt="Playing dice" class="dice" />
-      <img src="dice-6.png" alt="Playing dice" class="dice" /> -->
-
+      <img src="dice-5.png" alt="Dice showing 5" class="dice hidden" />
+      <p class="message" aria-live="polite"></p>
       <button class="btn btn--new">🔄 New game</button>
       <button class="btn btn--roll">🎲 Roll dice</button>
       <button class="btn btn--hold">📥 Hold</button>
