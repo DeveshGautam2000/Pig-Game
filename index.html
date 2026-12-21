@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="css/style.css" />
     <title>Pig Game</title>
   </head>
   <body>
@@ -37,12 +37,21 @@
         </div>
       </section>
 
-      <img src="dice-5.png" alt="Dice showing 5" class="dice hidden" />
+      <img src="images/dice-5.png" alt="Dice showing 5" class="dice hidden" />
+      <!-- All six faces, listed here so bundlers (Parcel) include them. script.js reads the paths from here. -->
+      <div class="dice-faces" hidden>
+        <img src="images/dice-1.png" alt="" />
+        <img src="images/dice-2.png" alt="" />
+        <img src="images/dice-3.png" alt="" />
+        <img src="images/dice-4.png" alt="" />
+        <img src="images/dice-5.png" alt="" />
+        <img src="images/dice-6.png" alt="" />
+      </div>
       <p class="message" aria-live="polite"></p>
       <button class="btn btn--new">🔄 New game</button>
       <button class="btn btn--roll">🎲 Roll dice</button>
       <button class="btn btn--hold">📥 Hold</button>
     </main>
-    <script src="script.js"></script>
+    <script src="js/script.js"></script>
   </body>
 </html>

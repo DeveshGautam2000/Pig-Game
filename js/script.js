@@ -9,6 +9,8 @@ const winsEls = [0, 1].map(i => document.getElementById(`wins--${i}`));
 const progressEls = [0, 1].map(i => document.getElementById(`progress--${i}`));
 
 const diceEl = document.querySelector('.dice');
+// Image paths for faces 1–6, taken from index.html so they survive bundling
+const diceFaces = [...document.querySelectorAll('.dice-faces img')].map(img => img.src);
 const messageEl = document.querySelector('.message');
 const targetInput = document.getElementById('target');
 const btnNew = document.querySelector('.btn--new');
@@ -90,7 +92,7 @@ const roll = () => {
 
   // Reveal the face midway through the tumble
   setTimeout(() => {
-    diceEl.src = `dice-${dice}.png`;
+    diceEl.src = diceFaces[dice - 1];
     diceEl.alt = `Dice showing ${dice}`;
   }, 200);
 
