@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700&display=swap');
 
 * {
   margin: 0;
@@ -6,20 +6,56 @@
   box-sizing: inherit;
 }
 
+/* The whole layout is sized in rem, so scaling the root font-size
+   scales the board to fit the screen's width AND height. */
 html {
-  font-size: 62.5%;
+  font-size: min(10px, 0.95vw, 1.4vh);
   box-sizing: border-box;
 }
 
 body {
   font-family: 'Nunito', sans-serif;
   font-weight: 400;
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
   color: #333;
   background-image: linear-gradient(to top left, #753682 0%, #bf2e34 100%);
   display: flex;
+  flex-direction: column;
+  gap: 2rem;
   align-items: center;
   justify-content: center;
+  padding: 2rem 0;
+}
+
+/* TOP BAR */
+.topbar {
+  width: 100rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  color: #fff;
+  font-size: 1.6rem;
+}
+.target input {
+  width: 7rem;
+  margin-left: 0.6rem;
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  border: none;
+  border-radius: 50rem;
+  background: rgba(255, 255, 255, 0.6);
+  text-align: center;
+}
+.target input:disabled {
+  opacity: 0.6;
+}
+kbd {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  padding: 0 0.6rem;
+  font-family: inherit;
 }
 
 /* LAYOUT */
@@ -29,7 +65,6 @@ main {
   height: 60rem;
   background-color: rgba(255, 255, 255, 0.35);
   backdrop-filter: blur(200px);
-  filter: blur();
   box-shadow: 0 3rem 5rem rgba(0, 0, 0, 0.25);
   border-radius: 9px;
   overflow: hidden;
@@ -38,7 +73,7 @@ main {
 
 .player {
   flex: 50%;
-  padding: 9rem;
+  padding: 7rem 9rem 9rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -53,6 +88,20 @@ main {
   letter-spacing: 1px;
   word-spacing: 2px;
   font-weight: 300;
+  margin-bottom: 0.4rem;
+  padding: 0 1rem;
+  border-radius: 6px;
+  outline: none;
+  cursor: text;
+}
+.name:hover,
+.name:focus {
+  background-color: rgba(255, 255, 255, 0.4);
+}
+
+.wins {
+  font-size: 1.5rem;
+  color: #555;
   margin-bottom: 1rem;
 }
 
@@ -60,7 +109,22 @@ main {
   font-size: 8rem;
   font-weight: 300;
   color: #c7365f;
+  margin-bottom: 1rem;
+}
+
+.progress {
+  width: 65%;
+  height: 0.8rem;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 50rem;
+  overflow: hidden;
   margin-bottom: auto;
+}
+.progress-bar {
+  height: 100%;
+  width: 0;
+  background: #c7365f;
+  transition: width 0.4s ease;
 }
 
 .player--active {
@@ -72,7 +136,6 @@ main {
 .player--active .score {
   font-weight: 400;
 }
-
 .player--active .current {
   opacity: 1;
 }
@@ -99,13 +162,12 @@ main {
   font-size: 3.5rem;
 }
 
-/* ABSOLUTE POSITIONED ELEMENTS */
+/* ABSOLUTE POSITIONED ELEMENTS (desktop / tablet / landscape) */
 .btn {
   position: absolute;
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% 0;
   color: #444;
-  background: none;
   border: none;
   font-family: inherit;
   font-size: 1.8rem;
@@ -113,8 +175,9 @@ main {
   cursor: pointer;
   font-weight: 400;
   transition: all 0.2s;
+  white-space: nowrap;
+  touch-action: manipulation;
 
-  background-color: white;
   background-color: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(10px);
 
@@ -133,39 +196,228 @@ main {
   top: 4rem;
 }
 .btn--roll {
-  top: 39.3rem;
+  top: 37rem;
 }
 .btn--hold {
-  top: 46.1rem;
+  top: 43.8rem;
 }
 
-.btn:active {
-  transform: translate(-50%, 3px);
+.btn:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
   box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.15);
 }
-
 .btn:focus {
   outline: none;
+}
+.btn:focus-visible {
+  outline: 3px solid #c7365f;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .dice {
   position: absolute;
   left: 50%;
   top: 16.5rem;
-  transform: translateX(-50%);
+  translate: -50% 0;
   height: 10rem;
   box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.2);
+}
+.dice--roll {
+  animation: tumble 0.4s ease-out;
+}
+@keyframes tumble {
+  0%   { rotate: 0deg;   scale: 1; }
+  50%  { rotate: 200deg; scale: 0.8; }
+  100% { rotate: 360deg; scale: 1; }
+}
+
+.message {
+  position: absolute;
+  left: 50%;
+  bottom: 2.5rem;
+  translate: -50% 0;
+  max-width: 90%;
+  text-align: center;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #333;
+  background: rgba(255, 255, 255, 0.75);
+  padding: 0.6rem 2rem;
+  border-radius: 50rem;
+  white-space: nowrap;
+}
+.message:empty {
+  display: none;
 }
 
 .player--winner {
   background-color: #2f2f2f;
 }
-
 .player--winner .name {
   font-weight: 700;
   color: #c7365f;
 }
+.player--winner .wins {
+  color: #bbb;
+}
 
 .hidden {
   display: none;
+}
+
+/* Touch screens have no keyboard shortcuts to show */
+@media (hover: none) {
+  .hint {
+    display: none;
+  }
+  .topbar {
+    justify-content: center;
+  }
+}
+
+/* PHONES (portrait): players stacked, controls in the middle */
+@media (max-width: 700px) and (orientation: portrait) {
+  html {
+    font-size: min(10px, 2.6vw);
+  }
+
+  body {
+    justify-content: flex-start;
+    padding: 2rem 1.6rem;
+  }
+
+  .topbar,
+  main {
+    width: 100%;
+    max-width: 52rem;
+  }
+  .topbar {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  main {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'new  new'
+      'p0   p0'
+      'dice dice'
+      'roll hold'
+      'msg  msg'
+      'p1   p1';
+  }
+
+  /* Each player becomes a compact card: info on the left, turn total on the right */
+  .player {
+    padding: 2.4rem 3rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name     current'
+      'wins     current'
+      'score    current'
+      'progress progress';
+    align-items: center;
+    column-gap: 2rem;
+  }
+  .player--0 { grid-area: p0; }
+  .player--1 { grid-area: p1; }
+
+  .name {
+    grid-area: name;
+    justify-self: start;
+    font-size: 2.6rem;
+    padding: 0 0.6rem;
+    margin-left: -0.6rem;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wins {
+    grid-area: wins;
+    margin-bottom: 0;
+  }
+  .score {
+    grid-area: score;
+    font-size: 6rem;
+    line-height: 1.1;
+    margin-bottom: 0;
+  }
+  .progress {
+    grid-area: progress;
+    width: 100%;
+    margin: 1.2rem 0 0;
+  }
+  .current {
+    grid-area: current;
+    width: auto;
+    min-width: 10rem;
+    padding: 1.4rem 1.6rem;
+  }
+  .current-label {
+    font-size: 1.4rem;
+    margin-bottom: 0.4rem;
+  }
+
+  /* Controls flow in the grid instead of being absolutely positioned */
+  .btn,
+  .dice,
+  .message {
+    position: static;
+    translate: none;
+  }
+  .btn {
+    font-size: 1.7rem;
+    min-height: 44px; /* comfortable tap target */
+    padding: 0.6rem 1.8rem;
+  }
+  .btn::first-letter {
+    font-size: 2rem;
+    margin-right: 0.4rem;
+  }
+  .btn--new {
+    grid-area: new;
+    justify-self: center;
+    margin: 1.6rem 0;
+  }
+  .btn--roll {
+    grid-area: roll;
+    justify-self: end;
+    margin-right: 0.8rem;
+  }
+  .btn--hold {
+    grid-area: hold;
+    justify-self: start;
+    margin-left: 0.8rem;
+  }
+
+  .dice {
+    grid-area: dice;
+    justify-self: center;
+    height: 8rem;
+    margin: 2rem 0;
+  }
+  /* Keep the dice's space when hidden so the layout doesn't jump */
+  .dice.hidden {
+    display: block;
+    visibility: hidden;
+  }
+
+  .message {
+    grid-area: msg;
+    justify-self: center;
+    margin: 1.6rem 0;
+    white-space: normal;
+    border-radius: 2rem;
+    font-size: 1.6rem;
+  }
 }

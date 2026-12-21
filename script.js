@@ -1,97 +1,166 @@
 'use strict';
 
-// Selecting elements
-const player0El = document.querySelector('.player--0');
-const player1El = document.querySelector('.player--1');
-const score0El = document.querySelector('#score--0');
-const score1El = document.getElementById('score--1');
-const current0El = document.getElementById('current--0');
-const current1El = document.getElementById('current--1');
+// ---------- Elements ----------
+const playerEls = [0, 1].map(i => document.querySelector(`.player--${i}`));
+const nameEls = [0, 1].map(i => document.getElementById(`name--${i}`));
+const scoreEls = [0, 1].map(i => document.getElementById(`score--${i}`));
+const currentEls = [0, 1].map(i => document.getElementById(`current--${i}`));
+const winsEls = [0, 1].map(i => document.getElementById(`wins--${i}`));
+const progressEls = [0, 1].map(i => document.getElementById(`progress--${i}`));
 
 const diceEl = document.querySelector('.dice');
+const messageEl = document.querySelector('.message');
+const targetInput = document.getElementById('target');
 const btnNew = document.querySelector('.btn--new');
 const btnRoll = document.querySelector('.btn--roll');
 const btnHold = document.querySelector('.btn--hold');
 
-let scores, currentScore, activePlayer, playing;
+// ---------- Persistent settings ----------
+const STORAGE_KEY = 'pig-game';
+const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+const wins = saved.wins || [0, 0];
+if (saved.names) saved.names.forEach((n, i) => (nameEls[i].textContent = n));
+if (saved.target) targetInput.value = saved.target;
 
-// Starting conditions
-const init = function () {
+const persist = () =>
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({
+      wins,
+      names: nameEls.map(el => el.textContent),
+      target: targetScore(),
+    })
+  );
+
+const targetScore = () => {
+  const v = Math.round(Number(targetInput.value));
+  return Number.isFinite(v) && v >= 10 ? Math.min(v, 500) : 100;
+};
+const nameOf = i => nameEls[i].textContent.trim() || `Player ${i + 1}`;
+
+// ---------- State ----------
+let scores, currentScore, activePlayer, playing, rolling;
+
+const setMessage = text => (messageEl.textContent = text);
+
+const render = () => {
+  const target = targetScore();
+  [0, 1].forEach(i => {
+    scoreEls[i].textContent = scores[i];
+    currentEls[i].textContent = i === activePlayer ? currentScore : 0;
+    winsEls[i].textContent = wins[i];
+    // Show banked + current-turn progress toward the target
+    const pending = i === activePlayer ? currentScore : 0;
+    progressEls[i].style.width = `${Math.min(100, ((scores[i] + pending) / target) * 100)}%`;
+    playerEls[i].classList.toggle('player--active', playing && i === activePlayer);
+  });
+  btnRoll.disabled = btnHold.disabled = !playing;
+  btnHold.disabled = !playing || currentScore === 0;
+};
+
+const init = () => {
   scores = [0, 0];
   currentScore = 0;
   activePlayer = 0;
   playing = true;
-
-  score0El.textContent = 0;
-  score1El.textContent = 0;
-  current0El.textContent = 0;
-  current1El.textContent = 0;
-
+  rolling = false;
   diceEl.classList.add('hidden');
-  player0El.classList.remove('player--winner');
-  player1El.classList.remove('player--winner');
-  player0El.classList.add('player--active');
-  player1El.classList.remove('player--active');
+  playerEls.forEach(el => el.classList.remove('player--winner'));
+  targetInput.disabled = false;
+  setMessage(`${nameOf(0)} starts — first to ${targetScore()} wins!`);
+  render();
 };
-init();
 
-const switchPlayer = function () {
-  document.getElementById(`current--${activePlayer}`).textContent = 0;
+const switchPlayer = () => {
   currentScore = 0;
   activePlayer = activePlayer === 0 ? 1 : 0;
-  player0El.classList.toggle('player--active');
-  player1El.classList.toggle('player--active');
 };
 
-// Rolling dice functionality
-btnRoll.addEventListener('click', function () {
-  if (playing) {
-    // 1. Generating a random dice roll
-    const dice = Math.trunc(Math.random() * 6) + 1;
+// ---------- Actions ----------
+const roll = () => {
+  if (!playing || rolling) return;
+  rolling = true;
+  targetInput.disabled = true; // lock target once the game is under way
 
-    // 2. Display dice
-    diceEl.classList.remove('hidden');
+  const dice = Math.trunc(Math.random() * 6) + 1;
+  diceEl.classList.remove('hidden');
+  diceEl.classList.remove('dice--roll');
+  void diceEl.offsetWidth; // restart the animation
+  diceEl.classList.add('dice--roll');
+
+  // Reveal the face midway through the tumble
+  setTimeout(() => {
     diceEl.src = `dice-${dice}.png`;
+    diceEl.alt = `Dice showing ${dice}`;
+  }, 200);
 
-    // 3. Check for rolled 1
+  setTimeout(() => {
+    rolling = false;
     if (dice !== 1) {
-      // Add dice to current score
       currentScore += dice;
-      document.getElementById(`current--${activePlayer}`).textContent =
-        currentScore;
+      setMessage(`${nameOf(activePlayer)} rolled ${dice}. Turn total: ${currentScore}`);
     } else {
-      // Switch to next player
+      setMessage(
+        currentScore
+          ? `🐷 ${nameOf(activePlayer)} rolled a 1 and lost ${currentScore} points!`
+          : `🐷 ${nameOf(activePlayer)} rolled a 1. Turn over!`
+      );
       switchPlayer();
     }
+    render();
+  }, 400);
+};
+
+const hold = () => {
+  if (!playing || rolling || currentScore === 0) return;
+  scores[activePlayer] += currentScore;
+
+  if (scores[activePlayer] >= targetScore()) {
+    playing = false;
+    wins[activePlayer]++;
+    persist();
+    diceEl.classList.add('hidden');
+    playerEls[activePlayer].classList.add('player--winner');
+    setMessage(`🏆 ${nameOf(activePlayer)} wins with ${scores[activePlayer]}!`);
+    currentScore = 0;
+  } else {
+    setMessage(`${nameOf(activePlayer)} banked ${currentScore}. ${nameOf(1 - activePlayer)}'s turn.`);
+    switchPlayer();
   }
-});
+  render();
+};
 
-btnHold.addEventListener('click', function () {
-  if (playing) {
-    // 1. Add current score to active player's score
-    scores[activePlayer] += currentScore;
-    // scores[1] = scores[1] + currentScore
-
-    document.getElementById(`score--${activePlayer}`).textContent =
-      scores[activePlayer];
-
-    // 2. Check if player's score is >= 100
-    if (scores[activePlayer] >= 100) {
-      // Finish the game
-      playing = false;
-      diceEl.classList.add('hidden');
-
-      document
-        .querySelector(`.player--${activePlayer}`)
-        .classList.add('player--winner');
-      document
-        .querySelector(`.player--${activePlayer}`)
-        .classList.remove('player--active');
-    } else {
-      // Switch to the next player
-      switchPlayer();
-    }
-  }
-});
-
+// ---------- Events ----------
+btnRoll.addEventListener('click', roll);
+btnHold.addEventListener('click', hold);
 btnNew.addEventListener('click', init);
+
+targetInput.addEventListener('change', () => {
+  targetInput.value = targetScore();
+  persist();
+  render();
+});
+
+nameEls.forEach(el => {
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      el.blur();
+    }
+  });
+  el.addEventListener('blur', () => {
+    el.textContent = el.textContent.trim().slice(0, 16) || 'Player';
+    persist();
+  });
+});
+
+document.addEventListener('keydown', e => {
+  // Ignore shortcuts while typing a name or the target
+  if (e.target.isContentEditable || e.target.tagName === 'INPUT') return;
+  const key = e.key.toLowerCase();
+  if (key === 'r') roll();
+  else if (key === 'h') hold();
+  else if (key === 'n') init();
+});
+
+init();
